@@ -1,0 +1,8 @@
+langgraph>=1.0
+langchain-core>=1.0
+langchain-google-genai>=4.0
+pydantic>=2.7
+requests>=2.31
+python-dotenv>=1.0
+streamlit>=1.50
+pytest>=8.0
