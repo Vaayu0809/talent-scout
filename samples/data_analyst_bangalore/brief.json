@@ -1,0 +1,232 @@
+{
+  "role": "Data Analyst",
+  "location": "Bangalore",
+  "generated_at": "2026-12-14T07:19:53+00:00",
+  "summary": "The Data Analyst market in Bangalore is active and competitive, featuring 69 relevant job postings across 60 distinct employers in the last 30 days. Disclosed salary data indicates a median annual compensation of INR 1,600,000, with a middle 50% range between INR 1,450,000 and INR 1,900,000. Demand remains strong and timely, with 21 postings published in the last 7 days alone.",
+  "insights": [
+    {
+      "finding": "Employer demand is highly distributed, with 69 postings spread across 60 distinct employers and top hirer Eurofins GSC IT DC accounting for 3 postings.",
+      "evidence_postings": 69,
+      "confidence": "High",
+      "confidence_reason": "based on 69 postings (>= 30)"
+    },
+    {
+      "finding": "Compensation transparency is low, with only 7.2% of postings (5 postings) disclosing salary details, showing a median annual pay of INR 1,600,000 and an IQR from INR 1,450,000 to INR 1,900,000.",
+      "evidence_postings": 5,
+      "confidence": "Low",
+      "confidence_reason": "based on only 5 postings (< 10); directional"
+    },
+    {
+      "finding": "Banking leads domain-specific requirements, appearing in 6 postings (8.7% of total postings).",
+      "evidence_postings": 6,
+      "confidence": "Low",
+      "confidence_reason": "based on only 6 postings (< 10); directional"
+    },
+    {
+      "finding": "Core technical competencies SQL and AI are each present in 5 postings, representing 7.2% of market demand.",
+      "evidence_postings": 5,
+      "confidence": "Low",
+      "confidence_reason": "based on only 5 postings (< 10); directional"
+    },
+    {
+      "finding": "Data Modeling and Data Quality are each specified in 4 postings, accounting for 5.8% of postings.",
+      "evidence_postings": 4,
+      "confidence": "Low",
+      "confidence_reason": "based on only 4 postings (< 10); directional"
+    }
+  ],
+  "recommendations": {
+    "job_title": "Data Analyst",
+    "salary_band": {
+      "low": 1450000.0,
+      "high": 1900000.0,
+      "currency": "INR",
+      "period": "annual",
+      "basis": "middle 50% of 5 postings that disclose pay"
+    },
+    "lead_skills": [
+      "Banking",
+      "SQL",
+      "AI",
+      "Data Modeling",
+      "Data Quality"
+    ]
+  },
+  "hiring_outlook": {
+    "rating": "Competitive",
+    "reason": "With 69 postings across 60 distinct employers and 30% posted in the last 7 days, multiple organizations are actively competing for Data Analyst talent."
+  },
+  "market_data": {
+    "demand": {
+      "relevant_postings": 69,
+      "posted_last_7_days": 21,
+      "posted_last_30_days": 69,
+      "median_age_days": 10.5,
+      "distinct_employers": 60,
+      "top_employers": [
+        {
+          "name": "Eurofins GSC IT DC",
+          "postings": 3
+        },
+        {
+          "name": "Smiths Detection",
+          "postings": 2
+        },
+        {
+          "name": "Target",
+          "postings": 2
+        },
+        {
+          "name": "Cisco",
+          "postings": 2
+        },
+        {
+          "name": "Euromonitor",
+          "postings": 2
+        }
+      ],
+      "top_locations": [
+        {
+          "name": "Bangalore, Karnataka",
+          "postings": 63
+        },
+        {
+          "name": "Richmond Town, Bangalore",
+          "postings": 3
+        },
+        {
+          "name": "Indiranagar, Bangalore",
+          "postings": 1
+        },
+        {
+          "name": "Ramakrishna Hegde Nagar, Bangalore",
+          "postings": 1
+        },
+        {
+          "name": "Koramangala, Bangalore",
+          "postings": 1
+        }
+      ],
+      "top_employer_share": 0.043
+    },
+    "compensation": {
+      "currency": "INR",
+      "period": "annual",
+      "postings_with_pay": 5,
+      "share_disclosing_pay": 0.072,
+      "postings_with_estimated_pay_excluded": 0,
+      "periods_detected": {
+        "annual": 5
+      },
+      "converted_from": null,
+      "median": 1600000,
+      "p25": 1450000,
+      "p75": 1900000,
+      "min": 600000,
+      "max": 1950000
+    },
+    "skills": {
+      "postings_with_skills": 51,
+      "top_skills": [
+        {
+          "skill": "Banking",
+          "postings": 6,
+          "share": 0.087
+        },
+        {
+          "skill": "SQL",
+          "postings": 5,
+          "share": 0.072
+        },
+        {
+          "skill": "AI",
+          "postings": 5,
+          "share": 0.072
+        },
+        {
+          "skill": "Data Modeling",
+          "postings": 4,
+          "share": 0.058
+        },
+        {
+          "skill": "Data Quality",
+          "postings": 4,
+          "share": 0.058
+        },
+        {
+          "skill": "Credit Risk",
+          "postings": 3,
+          "share": 0.043
+        },
+        {
+          "skill": "Python",
+          "postings": 3,
+          "share": 0.043
+        },
+        {
+          "skill": "Supply Chain",
+          "postings": 3,
+          "share": 0.043
+        },
+        {
+          "skill": "Finance",
+          "postings": 3,
+          "share": 0.043
+        },
+        {
+          "skill": "Marketing",
+          "postings": 3,
+          "share": 0.043
+        },
+        {
+          "skill": "Automation",
+          "postings": 3,
+          "share": 0.043
+        },
+        {
+          "skill": "Payments",
+          "postings": 3,
+          "share": 0.043
+        },
+        {
+          "skill": "Healthcare",
+          "postings": 3,
+          "share": 0.043
+        },
+        {
+          "skill": "Power BI",
+          "postings": 2,
+          "share": 0.029
+        },
+        {
+          "skill": "Retail",
+          "postings": 2,
+          "share": 0.029
+        }
+      ]
+    },
+    "outlook_signals": {
+      "relevant_postings": 69,
+      "fresh_share_7d": 0.3,
+      "distinct_employers": 60,
+      "pay_spread_iqr_over_median": 0.28,
+      "share_disclosing_pay": 0.072
+    }
+  },
+  "run_notes": {
+    "questions_and_answers": [],
+    "postings_fetched": 159,
+    "postings_analysed": 69,
+    "fetch_rounds": 1,
+    "search_queries": [
+      "what='data analyst' where='Bangalore' country=in days=30 page=1 -> 50 returned",
+      "what='business data analyst' where='Bangalore' country=in days=30 page=1 -> 50 returned",
+      "what='bi data analyst' where='Bangalore' country=in days=30 page=1 -> 9 returned",
+      "what='analytics analyst' where='Bangalore' country=in days=30 page=1 -> 50 returned"
+    ],
+    "assumptions": [
+      "Round 1: kept 69 of 137 unique postings whose titles match ['data analyst', 'analytics analyst', 'bi analyst', 'reporting analyst']; the rest were off-target titles."
+    ],
+    "warnings": []
+  }
+}
