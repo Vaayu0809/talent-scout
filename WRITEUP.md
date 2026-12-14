@@ -1,57 +1,44 @@
 # Talent Market Scout Agent: write-up
 
+Dec 14, 2026 · @Ankur Bharati
+
+Talent Market Scout is a LangGraph agent that turns a hiring request such as "Data Analyst, Bangalore" into a market brief covering demand, pay, skills and hiring outlook, built from live Adzuna postings with Gemini. It asks clarifying questions when a request is vague and returns the brief as JSON and Markdown. Repo: [github.com/Vaayu0809/talent-scout](https://github.com/Vaayu0809/talent-scout).
+
 ## Architecture
-The agent is one LangGraph `StateGraph` over a typed `ScoutState` (`agent/state.py`). Nodes follow the
-work a CSM would do: **intake → clarify → plan → (review) → fetch ⇄ broaden → analyse (parallel) → aggregate → write brief**.
-The two required decisions are conditional edges in the graph, not logic hidden in prompts:
-`route_after_intake` (clear or ask) and `route_after_fetch` (enough postings, broaden, or analyse).
 
-I split work by what each tool is good at. Gemini handles language: parsing the request, planning title
-variants, deciding which searches to run through the `search_jobs` tool, extracting skills, and writing the
-brief. Python handles numbers: dedupe, relevance filtering, salary normalisation, percentiles, skill counts
-and confidence tags. The model never produces a statistic: `write_brief` overwrites confidence, the salary
-band and lead skills with values computed from the postings, so every number in the brief traces back to data.
+The agent is one `StateGraph` of nine nodes over a typed `ScoutState`, with each routing decision made by a conditional edge rather than hidden in a prompt.
 
-Analysis fans out with the `Send` API, one Gemini call per batch of up to 100 postings, and the batch results
-merge through an `operator.add` reducer. That keeps each call well inside the context window and the free-tier
-token limits, even for 500 postings.
+**Flow:** intake → clarify (loop, max 2) → plan\_search → review\_plan (optional) → fetch ⇄ broaden (max 2 retries) → analyse\_batch × N (parallel, `Send` API) → aggregate → write\_brief.
+
+- **Routing in edges.** `route_after_intake`: clear goes to planning, unclear to `clarify`. `route_after_fetch`: under 20 relevant postings goes to `broaden` (max 2 retries); otherwise one parallel batch per 100 postings via `Send`.
+- **Tool calling.** Gemini, bound to the Adzuna `search_jobs` `@tool`, chooses titles and pages from the result counts; code dedupes, filters titles and tops up if it stops short.
+- **LLM for language, code for numbers.** Gemini parses, plans, extracts skills and writes prose as Pydantic objects. Python computes pay (median, middle 50%, share disclosed), recency, employers and skill counts, and sets confidence (High ≥ 30 postings, Medium 10 to 29, Low < 10). Append-only state fields use `operator.add` so parallel batches can write together.
+
+Why: every decision stays visible and testable, and no number in a client brief is invented by the model.
 
 ## Human-in-the-loop
-`clarify` calls `interrupt()` with 1-3 targeted questions when the role is a broad family ("Engineer") or the
-location spans several markets ("Texas"). The `MemorySaver` checkpointer stores the paused state under the
-run's `thread_id`; the UI or CLI resumes with `Command(resume=answers)`, the answers are appended to `qa`,
-and the graph returns to `intake`, which re-parses with the answers in context. If an answer is still vague,
-it may ask once more; after two rounds it proceeds with its best interpretation and lists the assumptions in
-the run notes. An optional second pause, `review_plan`, lets the user edit the search plan before any API
-calls. A LangGraph `Store` remembers each user's currency preference across runs.
 
-## What the real runs showed
-- *Data Analyst, Bangalore* went straight through. Only about 11% of postings disclose pay, so the
-  salary insight is tagged Low confidence even though demand insights are High.
-- *Engineer, Texas* paused with two questions (which engineer, which city). "All of Texas" was accepted
-  and recorded in the run notes. One employer, DataAnnotation, made up a third of the postings, which the
-  brief surfaces; a recruiter should read the volume with that in mind.
-- Free-tier Gemini hit its daily quota (429) mid-run; the fallback model finished the brief.
+The agent pauses before any search when the request is ambiguous, and optionally a second time to let the user approve the search plan.
 
-## Failure modes (honest)
-- **The outlook is inferred from demand only.** Adzuna has no candidate-supply data, so "Hard to fill" versus
-  "Competitive" is a judgement from volume, freshness, employer count and pay spread.
-- **Salary period is guessed by magnitude.** A low annual salary can be read as monthly; estimated salaries are
-  excluded, which can leave few data points in some markets.
-- **Relevance is keyword-based** on titles, so it can keep a few false positives ("Data Analyst Intern" in a
-  senior search) or drop unusually titled matches.
-- **Skills come from truncated descriptions** (Adzuna returns snippets), so less prominent skills are
-  under-counted.
-- **The LLM can mis-judge ambiguity:** it may ask about a request that was clear enough, or accept one that wasn't.
-- **State is in memory:** a redeploy loses paused runs and saved preferences.
-- **Free-tier LLM quota** can run out mid-run; the fallback model and the deterministic fallbacks keep
-  it from crashing, but the brief is weaker when they kick in (shown under Warnings).
-- **One employer can dominate** the sample (agencies and aggregators repost heavily); the brief shows
-  top-employer counts but does not down-weight them.
+- **Clarify.** For a broad role ("Engineer") or a multi-market location ("Texas"), `clarify` calls `interrupt()` with 1 to 3 questions offering options. Clear requests skip it.
+- **Resume.** `MemorySaver` keeps the paused state under the run's `thread_id`; the UI resumes with `Command(resume=answers)` on that thread, the answers join state, and `intake` re-reads the request. After two vague rounds it proceeds and records its assumptions.
+- **Optional plan review** pauses again so the user can edit titles, location and date window before any API call. A LangGraph Store remembers each user's currency.
+
+## Failure modes
+
+Most of what the agent gets wrong comes from the data it can see, not from the graph.
+
+- **Outlook is inferred.** Adzuna has postings, not candidates, so the rating is a judgement from volume, freshness, employer count and pay spread.
+- **Thin pay data.** Only 7% to 15% of postings disclosed pay; the Bangalore band rests on 5 postings (tagged Low). Pay periods are guessed from magnitude.
+- **Snippets miss skills.** Descriptions are truncated; the top Bangalore skill appeared in only 6 of 69 postings.
+- **Keyword relevance and concentration.** The title filter can drop odd titles or keep junior ones; one employer was 34 of 102 Texas postings and isn't down-weighted.
+- **Quota and memory.** Free-tier Gemini returned 429 and 503 errors; fallbacks prevented crashes but weaken the brief. In-memory state is lost on restart.
 
 ## What's next
-- Persistent checkpointer and store (SQLite or Postgres) so pauses and preferences survive restarts.
-- A supply signal (for example, candidate profile counts) to ground the hiring outlook.
-- An LLM relevance check on borderline titles, and fetching full descriptions for better skill coverage.
-- Seniority-aware pay bands, and a live FX API instead of static rates.
-- An evaluation set of requests with expected clarifications and sanity ranges, run in CI.
+
+With more time I would improve the evidence first, then reliability.
+
+1. A candidate-supply signal so "Hard to fill" is measured, not inferred.
+2. Full descriptions from a second source, and pay by seniority.
+3. An LLM check on borderline titles, and a flag when one employer exceeds 25%.
+4. Persistent SQLite or Postgres memory, and a 20 to 30 request evaluation set in CI.
